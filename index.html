@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TC Foundations · Orientation Prototype</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="brand"><strong>Teachers<br>College</strong><small>COLUMBIA UNIVERSITY</small><span class="course-icon" aria-hidden="true">▤</span><span>Courses</span></div>
+  <header><span class="menu-icon" aria-hidden="true">☰</span><span>TC Foundations – New Student Orientation</span><span aria-hidden="true">›</span><span id="crumb"></span></header>
+  <div class="layout">
+    <nav aria-label="Orientation prototypes">
+      <small>TC Foundations</small>
+      <a href="#save">Save for Later</a>
+      <a href="#chat">AI Chatbot</a>
+      <a href="#scenario">Scenario-Based Questions</a>
+      <a href="#progress">Progress &amp; Completion</a>
+    </nav>
+    <main>
+      <section id="save" hidden>
+        <h1>Save for Later</h1>
+        <div class="banner">Information &amp; Resources</div>
+        <p class="intro">Save useful resources so you can find them again when you need them.</p>
+        <div class="tabs" aria-label="Resource views">
+          <button id="all-resources" aria-pressed="true">All Resources</button>
+          <button id="saved-resources" aria-pressed="false">Saved (0)</button>
+        </div>
+        <div id="resources"></div>
+        <p id="save-status" class="sr-only" role="status"></p>
+      </section>
+      <section id="chat" hidden>
+        <h1>AI Chatbot</h1>
+        <div class="banner">TC Orientation Assistant</div>
+        <p class="intro">Ask a question to find a TC resource. This demo matches questions to curated official sources.</p>
+        <div class="panel chat-panel">
+          <div id="messages" role="log" aria-label="Conversation" tabindex="0"><p class="answer">Hi! What would you like help finding at Teachers College?</p></div>
+          <div class="suggestions"><button type="button" data-question="Where can I find scholarships?">Find scholarships</button><button type="button" data-question="Who can review my credit plan?">Review my credit plan</button></div>
+          <form id="chat-form"><label class="sr-only" for="question">Ask about TC</label><input id="question" placeholder="Ask about TC orientation…" required maxlength="500"><button class="primary">Send</button></form>
+        </div>
+      </section>
+      <section id="scenario" hidden>
+        <h1>Scenario-Based Questions</h1>
+        <div class="banner blue">Experiential Learning Activity</div>
+        <p class="intro">Choose what you would do in each situation and connect it to your own plans.</p>
+        <div id="activity" class="panel"></div>
+      </section>
+      <section id="progress" hidden>
+        <h1>Progress &amp; Completion</h1>
+        <div class="banner">Orientation Modules</div>
+        <p class="intro">Mark each module as you finish it. Your checklist is saved in this browser.</p>
+        <div class="panel progress-panel">
+          <strong id="progress-summary" role="status"></strong>
+          <progress id="progress-bar" max="6" value="0" aria-label="Orientation modules completed"></progress>
+          <p id="next-step"></p>
+        </div>
+        <div id="modules"></div>
+        <div class="panel">
+          <label for="reflection"><strong>Reflection</strong></label>
+          <p>What is one thing you still need to find out? What will you do next?</p>
+          <textarea id="reflection" rows="3" placeholder="Write a note to yourself (optional)"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
