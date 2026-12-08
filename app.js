@@ -201,10 +201,56 @@ function renderHome() {
         <li><a href="#module-3/scenario">Scenario-based questions</a><p>Make a choice in a realistic situation and see feedback.</p></li>
         <li><a href="#module-3/save">Save for Later</a><p>Select a sentence or save a link to review it in your Notebook.</p></li>
         <li><a href="#module-3/progress">Progress check</a><p>Mark a stage complete and see your overall progress.</p></li>
+        <li><a href="#comparison">Comparison of the Original and Redesigned Orientation</a><p>See six pairs of screens side by side.</p></li>
       </ol>
     </section>
   `;
   byId('demo-chat').onclick = () => setChat(true);
+}
+
+const comparisons = [
+  ['Guided journey', 2, 'The original Home page lists modules by topic.', '#modules',
+    'The redesigned journey follows six stages of the student experience.'],
+  ['Layered information', 3, 'The original community module presents detailed information in the body of the page.', '#module-5',
+    'The same topic starts with a checklist and keeps details under Learn More.'],
+  ['AI Chatbot', 3, 'The original community module provides links within the reading.', '#module-5/chat',
+    'Ask TC AI opens alongside the reading, with sample questions and resource links.'],
+  ['Scenario-based questions', 1, 'The original TC Story module ends with a writing activity.', '#module-6/scenario',
+    'The redesigned activity asks students to choose a plan, then gives feedback and invites reflection.'],
+  ['Save for Later', 4, 'The original Notebook introduces text marking and optional notes.', '#module-3/save',
+    'Students can select a passage or use Save link beside a resource. Saved items go to Notebook.'],
+  ['Progress check', 5, 'The original Modules page shows completion indicators next to course items.', '#module-6/progress',
+    'A progress check at the end of the stage shows the completion status and overall percentage.']
+];
+
+function renderComparison() {
+  setHeading('Comparison');
+  course.innerHTML = `
+    <a class="back-link" href="#home">‹ Explore the Redesign</a>
+    <h1>Comparison of the Original and Redesigned Orientation</h1>
+    ${comparisons.map(([title, image, before, hash, after], index) => `
+      <section class="comparison-pair" aria-labelledby="comparison-${index}">
+        <h2 class="banner blue" id="comparison-${index}">${index + 1}. ${title}</h2>
+        <div class="comparison-grid">
+          <figure>
+            <h3>Original orientation</h3>
+            <a class="comparison-image" href="comparison/original-${image}.jpg" target="_blank" rel="noopener">
+              <img src="comparison/original-${image}.jpg" alt="${before}" loading="lazy" width="1400" height="975">
+            </a>
+            <figcaption>${before}</figcaption>
+            <a href="comparison/original-${image}.jpg" target="_blank" rel="noopener">Enlarge original screenshot ↗</a>
+          </figure>
+          <figure>
+            <h3>Redesigned orientation</h3>
+            <iframe src="index.html?preview=comparison${hash}" title="Interactive redesigned screen for ${title}"
+              loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+            <figcaption>${after}</figcaption>
+            <a href="${hash}">Open full prototype →</a>
+          </figure>
+        </div>
+      </section>
+    `).join('')}
+  `;
 }
 
 function renderModules() {
@@ -451,10 +497,10 @@ selectionButton.onclick = () => {
 };
 
 const chatToggle = byId('toggle-chat');
-function setChat(open) {
+function setChat(open, moveFocus = true) {
   byId('chat-panel').hidden = !open;
   chatToggle.setAttribute('aria-expanded', String(open));
-  (open ? byId('question') : byId('demo-chat') ?? chatToggle).focus();
+  if (moveFocus) (open ? byId('question') : byId('demo-chat') ?? chatToggle).focus();
 }
 chatToggle.onclick = () => setChat(byId('chat-panel').hidden);
 byId('close-chat').onclick = () => setChat(false);
@@ -464,7 +510,7 @@ document.querySelector('.chat-dock').addEventListener('keydown', event => {
 
 function route(moveFocus = false) {
   const hash = location.hash;
-  const match = /^#module-([1-6])(?:\/(scenario|save|progress))?$/.exec(hash);
+  const match = /^#module-([1-6])(?:\/(scenario|save|progress|chat))?$/.exec(hash);
   currentModule = match ? Number(match[1]) - 1 : null;
   const nav = hash === '#notebook' || hash === '#save' ? '#notebook' : hash === '#home' || !hash ? '#home' : '#modules';
   for (const link of document.querySelectorAll('nav a')) {
@@ -476,7 +522,9 @@ function route(moveFocus = false) {
   if (currentModule !== null) {
     renderModule(currentModule);
     if (match[2] === 'save') byId('learn-more').open = true;
+    if (match[2] === 'chat') setChat(true, false);
   }
+  else if (hash === '#comparison') renderComparison();
   else if (nav === '#notebook') renderNotebook();
   else if (hash === '#getting-started') {
     setHeading('Getting Started');
@@ -488,14 +536,14 @@ function route(moveFocus = false) {
     byId('evaluation').oninput = event => write('evaluation', event.target.value);
   } else if (nav === '#home') renderHome();
   else renderModules();
-  chatToggle.hidden = nav === '#home';
+  chatToggle.hidden = nav === '#home' || hash === '#comparison';
   const targets = { scenario: 'scenario-heading', save: 'essentials-heading', progress: 'completion-heading' };
   const target = match?.[2] ? byId(targets[match[2]]) : null;
-  if (target) target.scrollIntoView();
-  else window.scrollTo(0, 0);
+  window.scrollTo(0, target ? window.scrollY + target.getBoundingClientRect().top : 0);
   if (moveFocus) (target ?? course).focus({ preventScroll: true });
 }
 
 updateSavedCount();
+document.body.classList.toggle('comparison-preview', new URLSearchParams(location.search).get('preview') === 'comparison');
 window.addEventListener('hashchange', () => route(true));
 route();
