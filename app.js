@@ -189,29 +189,33 @@ function moduleLink(index) {
   return '#module-' + (index + 1);
 }
 
-function renderModules(home) {
-  setHeading(home ? 'Home' : 'Your Orientation Journey');
+function renderHome() {
+  setHeading('Home');
   course.innerHTML = `
-    <h1>${home ? 'TC Foundations – New Student Orientation' : 'Your Orientation Journey'}</h1>
+    <section class="redesign" aria-labelledby="redesign-heading">
+      <h1 class="banner blue" id="redesign-heading">Explore the Redesign</h1>
+      <ol class="redesign-list">
+        <li><a href="#modules">Guided journey</a><p>Explore six stages organized around the student experience.</p></li>
+        <li><a href="#module-3">Layered information</a><p>Start with key actions, then open Learn More for details and resources.</p></li>
+        <li><button class="text-button" id="demo-chat" type="button">AI Chatbot</button><p>Open the assistant to ask a question wherever you are in the course.</p></li>
+        <li><a href="#module-3/scenario">Scenario-based questions</a><p>Make a choice in a realistic situation and see feedback.</p></li>
+        <li><a href="#module-3/save">Save for Later</a><p>Select a sentence or save a link to review it in your Notebook.</p></li>
+        <li><a href="#module-3/progress">Progress check</a><p>Mark a stage complete and see your overall progress.</p></li>
+      </ol>
+    </section>
+  `;
+  byId('demo-chat').onclick = () => setChat(true);
+}
+
+function renderModules() {
+  setHeading('Your Orientation Journey');
+  course.innerHTML = `
+    <h1>Your Orientation Journey</h1>
     <p class="module-index-intro">Follow the six stages of your TC journey. Choose the stage that fits where you are now.</p>
     <a class="module-tile" href="#getting-started">Getting Started <span aria-hidden="true">❯❯❯</span></a>
     <ol class="module-list" aria-label="Orientation stages"></ol>
     <a class="module-tile" href="#evaluation">Course Evaluation <span aria-hidden="true">❯❯❯</span></a>
-    ${home ? `
-      <section class="redesign" aria-labelledby="redesign-heading">
-        <h2 class="banner blue" id="redesign-heading">Explore the Redesign</h2>
-        <ol class="redesign-list">
-          <li><a href="#modules">Guided journey</a><p>Explore six stages organized around the student experience.</p></li>
-          <li><a href="#module-3">Layered information</a><p>Start with key actions, then open Learn More for details and resources.</p></li>
-          <li><button class="text-button" id="demo-chat" type="button">AI Chatbot</button><p>Open the assistant to ask a question wherever you are in the course.</p></li>
-          <li><a href="#module-3/scenario">Scenario-based questions</a><p>Make a choice in a realistic situation and see feedback.</p></li>
-          <li><a href="#module-3/save">Save for Later</a><p>Select a sentence or save a link to review it in your Notebook.</p></li>
-          <li><a href="#module-3/progress">Progress check</a><p>Mark a stage complete and see your overall progress.</p></li>
-        </ol>
-      </section>
-    ` : ''}
   `;
-  if (home) byId('demo-chat').onclick = () => setChat(true);
   const list = course.querySelector('.module-list');
   lessons.forEach((lesson, index) => {
     const link = document.createElement('a');
@@ -450,7 +454,7 @@ const chatToggle = byId('toggle-chat');
 function setChat(open) {
   byId('chat-panel').hidden = !open;
   chatToggle.setAttribute('aria-expanded', String(open));
-  (open ? byId('question') : chatToggle).focus();
+  (open ? byId('question') : byId('demo-chat') ?? chatToggle).focus();
 }
 chatToggle.onclick = () => setChat(byId('chat-panel').hidden);
 byId('close-chat').onclick = () => setChat(false);
@@ -482,7 +486,9 @@ function route(moveFocus = false) {
     course.innerHTML = '<h1>Course Evaluation</h1><div class="banner">Orientation Feedback</div><div class="panel module-section"><label for="evaluation">What helped you prepare for TC? What could be clearer?</label><textarea id="evaluation" rows="4" placeholder="Your feedback is saved on this device."></textarea></div><a href="#modules">‹ All Modules</a>';
     byId('evaluation').value = read('evaluation', '');
     byId('evaluation').oninput = event => write('evaluation', event.target.value);
-  } else renderModules(nav === '#home');
+  } else if (nav === '#home') renderHome();
+  else renderModules();
+  chatToggle.hidden = nav === '#home';
   const targets = { scenario: 'scenario-heading', save: 'essentials-heading', progress: 'completion-heading' };
   const target = match?.[2] ? byId(targets[match[2]]) : null;
   if (target) target.scrollIntoView();
