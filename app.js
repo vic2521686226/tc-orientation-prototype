@@ -68,7 +68,13 @@ const college = 'https://www.tc.columbia.edu/';
 const library = { title: 'Columbia Libraries', url: 'https://library.columbia.edu/' };
 const lessons = [
   {
-    title: 'TC History',
+    title: 'Before You Arrive',
+    topic: 'TC History',
+    checklist: [
+      'Read the TC overview to see how your program fits within the college.',
+      'Identify one way your interests connect with education, health, or psychology.',
+      'Write down one question to bring to orientation.'
+    ],
     copy: 'Teachers College grew out of efforts to improve teacher preparation. Its history connects education with work in psychology and health. As you explore TC, think about how those fields intersect with your own program.',
     links: [{ title: 'About Teachers College', url: college + 'about/' }],
     question: 'A classmate asks how TC’s mission grew beyond teacher preparation. Where would you look for institutional context?',
@@ -77,7 +83,13 @@ const lessons = [
     feedback: 'The college overview gives you institutional context you can connect to your own program.'
   },
   {
-    title: 'Setting up for Success',
+    title: 'Arriving at TC',
+    topic: 'Setting up for Success',
+    checklist: [
+      'List your first-semester expenses.',
+      'Review TC scholarship and institutional aid options.',
+      'Ask Financial Aid about any eligibility or application steps you are unsure of.'
+    ],
     copy: 'Set aside time to explore funding and prepare for your first semester. TC institutional aid can include scholarships, fellowships, and assistantships. Some opportunities have their own eligibility criteria or application steps.',
     links: [resources[0]],
     question: 'You are planning your first semester budget. Where should you start looking for TC scholarship opportunities?',
@@ -86,7 +98,13 @@ const lessons = [
     feedback: 'Financial Aid explains institutional funding and can help you identify any additional application steps.'
   },
   {
-    title: 'Understanding Your Academic Journey',
+    title: 'Your Classes Begin',
+    topic: 'Understanding Your Academic Journey',
+    checklist: [
+      'Draft a list of courses and credits for the semester.',
+      'Review your degree requirements and discuss your plan with your academic advisor.',
+      'Locate the library resources you can use for coursework.'
+    ],
     copy: 'Before registering, sketch out your courses and credits. Bring your draft to your academic advisor to make sure it fits your degree requirements and graduation plans.',
     extra: 'For coursework and research, you can also use the',
     links: [library, resources[1], resources[2]],
@@ -96,7 +114,13 @@ const lessons = [
     feedback: 'Your academic advisor can review your proposed course selections against your program requirements before you register.'
   },
   {
-    title: 'Accountability, Responsibility & Code of Conduct',
+    title: 'When Things Get Tricky',
+    topic: 'Accountability, Responsibility & Code of Conduct',
+    checklist: [
+      'Review your instructor’s expectations for citations and collaboration.',
+      'Check with your instructor when you are unsure whether something is allowed.',
+      'Attribute any material you have permission to use.'
+    ],
     copy: 'Before submitting coursework, review citation expectations and your instructor’s guidance on collaboration. When you are unsure whether a particular use of someone else’s work is allowed, ask before submitting.',
     links: [{ title: 'Teachers College Catalog', url: college + 'catalog/' }],
     question: 'Your group wants to reuse an excerpt from another team’s project. What should you do before submitting?',
@@ -105,7 +129,13 @@ const lessons = [
     feedback: 'Check the course guidance, clarify what is allowed, and attribute material you have permission to use.'
   },
   {
-    title: 'Getting Connected On-and-Off Campus',
+    title: 'Finding Your Community',
+    topic: 'Getting Connected On-and-Off Campus',
+    checklist: [
+      'Explore student groups or upcoming activities in TC Engage.',
+      'Choose one event or group that fits your interests.',
+      'Set aside time to attend or reach out.'
+    ],
     copy: 'Build your support network by exploring activities, student groups, and opportunities to meet peers. Pick one event or organization that fits your interests and schedule.',
     links: [{ title: 'TC Engage', url: 'https://tc.columbia.edu/engage/' }],
     question: 'You want to find a student group focused on an interest you share. Where would you look first?',
@@ -114,7 +144,13 @@ const lessons = [
     feedback: 'TC Engage is a starting point for exploring student organizations and campus activities.'
   },
   {
-    title: 'What will be your TC Story?',
+    title: 'Your TC Story',
+    topic: 'What will be your TC Story?',
+    checklist: [
+      'Write down one goal you want to work toward this semester.',
+      'Name a person or resource that can help you take the first step.',
+      'Pick a date to reflect on your progress.'
+    ],
     copy: 'Reflect on what brought you to Teachers College and what you hope to accomplish. Set one goal, identify a resource or person that can help, and choose a date to check in with yourself.',
     links: [],
     question: 'You want to feel more connected by midsemester. Which plan gives you a way to act and assess your progress?',
@@ -125,6 +161,7 @@ const lessons = [
 ];
 
 const course = byId('course');
+const checklistState = read('stage-checklists', {});
 const completed = new Set(read('completed', []));
 const answers = read('module-answers', {});
 const reflections = read('module-reflections', {});
@@ -145,7 +182,7 @@ function setHeading(title) {
 }
 
 function moduleName(index) {
-  return 'Module ' + (index + 1) + ': ' + lessons[index].title;
+  return lessons[index].title;
 }
 
 function moduleLink(index) {
@@ -153,25 +190,42 @@ function moduleLink(index) {
 }
 
 function renderModules(home) {
-  setHeading(home ? 'Home' : 'Modules');
+  setHeading(home ? 'Home' : 'Your Orientation Journey');
   course.innerHTML = `
-    <h1>${home ? 'TC Foundations – New Student Orientation' : 'Modules'}</h1>
-    <p class="module-index-intro">Choose a module to get started or continue where you left off.</p>
+    <h1>${home ? 'TC Foundations – New Student Orientation' : 'Your Orientation Journey'}</h1>
+    <p class="module-index-intro">Follow the six stages of your TC journey. Choose the stage that fits where you are now.</p>
     <a class="module-tile" href="#getting-started">Getting Started <span aria-hidden="true">❯❯❯</span></a>
-    <div class="module-list"></div>
+    <ol class="module-list" aria-label="Orientation stages"></ol>
     <a class="module-tile" href="#evaluation">Course Evaluation <span aria-hidden="true">❯❯❯</span></a>
+    ${home ? `
+      <section class="redesign" aria-labelledby="redesign-heading">
+        <h2 class="banner blue" id="redesign-heading">Explore the Redesign</h2>
+        <ol class="redesign-list">
+          <li><a href="#modules">Guided journey</a><p>Explore six stages organized around the student experience.</p></li>
+          <li><a href="#module-3">Layered information</a><p>Start with key actions, then open Learn More for details and resources.</p></li>
+          <li><button class="text-button" id="demo-chat" type="button">AI Chatbot</button><p>Open the assistant to ask a question wherever you are in the course.</p></li>
+          <li><a href="#module-3/scenario">Scenario-based questions</a><p>Make a choice in a realistic situation and see feedback.</p></li>
+          <li><a href="#module-3/save">Save for Later</a><p>Select a sentence or save a link to review it in your Notebook.</p></li>
+          <li><a href="#module-3/progress">Progress check</a><p>Mark a stage complete and see your overall progress.</p></li>
+        </ol>
+      </section>
+    ` : ''}
   `;
+  if (home) byId('demo-chat').onclick = () => setChat(true);
   const list = course.querySelector('.module-list');
   lessons.forEach((lesson, index) => {
     const link = document.createElement('a');
     link.href = moduleLink(index);
     link.className = 'module-tile';
-    link.textContent = moduleName(index);
+    const item = document.createElement('li');
+    const label = document.createElement('strong');
+    label.textContent = (index + 1) + '. ' + lesson.title;
     const badge = document.createElement('span');
     badge.textContent = completed.has(index) ? '✓ Complete' : '❯❯❯';
     if (!completed.has(index)) badge.setAttribute('aria-hidden', 'true');
-    link.append(badge);
-    list.append(link);
+    link.append(label, badge);
+    item.append(link);
+    list.append(item);
   });
 }
 
@@ -243,9 +297,9 @@ function listFocusTarget(index) {
 function updateProgress(index) {
   const count = lessons.filter((_, position) => completed.has(position)).length;
   const percent = Math.round(count / lessons.length * 100);
-  byId('progress-summary').textContent = count + ' of ' + lessons.length + ' modules complete · ' + percent + '%';
+  byId('progress-summary').textContent = count + ' of ' + lessons.length + ' stages complete · ' + percent + '%';
   byId('progress-bar').value = count;
-  byId('completion-state').textContent = completed.has(index) ? '✓ This module is complete.' : 'Mark this module complete when you finish.';
+  byId('completion-state').textContent = completed.has(index) ? '✓ This stage is complete.' : 'Mark this stage complete when you finish.';
   byId('complete-module').textContent = completed.has(index) ? 'Undo completion' : 'Mark as Complete';
 }
 
@@ -253,18 +307,29 @@ function renderModule(index) {
   const lesson = lessons[index];
   setHeading(moduleName(index));
   course.innerHTML = `
-    <a class="back-link" href="#modules">‹ All Modules</a>
+    <a class="back-link" href="#modules">‹ All Stages</a>
+    <p class="stage-position">Stage ${index + 1} of ${lessons.length}</p>
     <h1>${moduleName(index)}</h1>
-    <div class="banner">Information &amp; Resources</div>
     <div id="lesson-reading">
-      <div class="intro">
-        <p>${lesson.copy}</p>
-        ${lesson.extra ? '<p class="extra-reading"></p>' : ''}
-      </div>
-      ${lesson.links.length ? '<div class="quick-links"><h2>Quick links</h2><ol></ol></div>' : ''}
+      <section aria-labelledby="essentials-heading">
+        <h2 class="banner blue" id="essentials-heading" tabindex="-1">Key Actions</h2>
+        <div class="intro stage-essentials">
+          <ul class="stage-checklist">
+            ${lesson.checklist.map(action => `<li><label><input type="checkbox"><span>${action}</span></label></li>`).join('')}
+          </ul>
+        </div>
+      </section>
+      <details id="learn-more" class="panel">
+        <summary>Learn More <span>· ${lesson.topic}</span></summary>
+        <div class="stage-details">
+          <p>${lesson.copy}</p>
+          ${lesson.extra ? '<p class="extra-reading"></p>' : ''}
+          ${lesson.links.length ? '<div class="quick-links"><h3>Related resources</h3><ol></ol></div>' : ''}
+        </div>
+      </details>
     </div>
     <section aria-labelledby="scenario-heading">
-      <h2 class="banner blue" id="scenario-heading">Experiential Learning Activity</h2>
+      <h2 class="banner blue" id="scenario-heading" tabindex="-1">Scenario-Based Question</h2>
       <div class="panel module-section">
         <form id="scenario-form">
           <fieldset><legend>${lesson.question}</legend>
@@ -280,17 +345,26 @@ function renderModule(index) {
       </div>
     </section>
     <section aria-labelledby="completion-heading">
-      <h2 class="banner" id="completion-heading">Module Completion</h2>
+      <h2 class="banner" id="completion-heading" tabindex="-1">Progress Check</h2>
       <div class="panel module-section">
         <p id="completion-state"></p>
         <strong id="progress-summary" role="status"></strong>
-        <progress id="progress-bar" max="${lessons.length}" aria-label="Orientation modules completed"></progress>
+        <progress id="progress-bar" max="${lessons.length}" aria-label="Orientation stages completed"></progress>
         <div class="actions"><button id="complete-module" class="primary" type="button"></button>
-          <a class="next-module" href="${index + 1 < lessons.length ? moduleLink(index + 1) : '#evaluation'}">${index + 1 < lessons.length ? 'Next Module →' : 'Course Evaluation →'}</a>
+          <a class="next-module" href="${index + 1 < lessons.length ? moduleLink(index + 1) : '#evaluation'}">${index + 1 < lessons.length ? 'Next Stage →' : 'Course Evaluation →'}</a>
         </div>
       </div>
     </section>
   `;
+  const checked = checklistState[index] ?? [];
+  for (const [position, checkbox] of course.querySelectorAll('.stage-checklist input').entries()) {
+    checkbox.checked = checked[position] === true;
+    checkbox.onchange = () => {
+      checked[position] = checkbox.checked;
+      checklistState[index] = checked;
+      write('stage-checklists', checklistState);
+    };
+  }
   const extra = course.querySelector('.extra-reading');
   if (extra) extra.append(lesson.extra + ' ', sourceLink(library), '.');
   for (const resource of lesson.links) {
@@ -386,7 +460,7 @@ document.querySelector('.chat-dock').addEventListener('keydown', event => {
 
 function route(moveFocus = false) {
   const hash = location.hash;
-  const match = /^#module-([1-6])$/.exec(hash);
+  const match = /^#module-([1-6])(?:\/(scenario|save|progress))?$/.exec(hash);
   currentModule = match ? Number(match[1]) - 1 : null;
   const nav = hash === '#notebook' || hash === '#save' ? '#notebook' : hash === '#home' || !hash ? '#home' : '#modules';
   for (const link of document.querySelectorAll('nav a')) {
@@ -395,19 +469,25 @@ function route(moveFocus = false) {
   }
   selectionButton.hidden = true;
   pendingSelection = null;
-  if (currentModule !== null) renderModule(currentModule);
+  if (currentModule !== null) {
+    renderModule(currentModule);
+    if (match[2] === 'save') byId('learn-more').open = true;
+  }
   else if (nav === '#notebook') renderNotebook();
   else if (hash === '#getting-started') {
     setHeading('Getting Started');
-    course.innerHTML = '<h1>Getting Started</h1><div class="banner">Welcome to TC Foundations</div><p class="intro">Work through six orientation modules. Each ends with a practice question and a completion check.</p><a href="#module-1">Start Module 1 →</a>';
+    course.innerHTML = '<h1>Getting Started</h1><div class="banner">Welcome to TC Foundations</div><p class="intro">Work through six stages of your TC journey. Start with the checklist in each stage and open Learn More for details.</p><a href="#module-1">Start Before You Arrive →</a>';
   } else if (hash === '#evaluation') {
     setHeading('Course Evaluation');
     course.innerHTML = '<h1>Course Evaluation</h1><div class="banner">Orientation Feedback</div><div class="panel module-section"><label for="evaluation">What helped you prepare for TC? What could be clearer?</label><textarea id="evaluation" rows="4" placeholder="Your feedback is saved on this device."></textarea></div><a href="#modules">‹ All Modules</a>';
     byId('evaluation').value = read('evaluation', '');
     byId('evaluation').oninput = event => write('evaluation', event.target.value);
   } else renderModules(nav === '#home');
-  window.scrollTo(0, 0);
-  if (moveFocus) course.focus({ preventScroll: true });
+  const targets = { scenario: 'scenario-heading', save: 'essentials-heading', progress: 'completion-heading' };
+  const target = match?.[2] ? byId(targets[match[2]]) : null;
+  if (target) target.scrollIntoView();
+  else window.scrollTo(0, 0);
+  if (moveFocus) (target ?? course).focus({ preventScroll: true });
 }
 
 updateSavedCount();
