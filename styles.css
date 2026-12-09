@@ -124,12 +124,9 @@ main { padding-bottom: 100px; }
 .stage-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .stage-checklist label { display: flex; align-items: baseline; gap: 9px; cursor: pointer; }
 .stage-checklist input { accent-color: var(--blue); }
-#learn-more { margin-bottom: 24px; }
-#learn-more summary { color: var(--blue); font-weight: 600; cursor: pointer; }
-#learn-more summary span { color: #52616d; font-weight: 400; }
 .stage-details { padding-top: 16px; }
 .stage-details .quick-links { margin: 0; }
-.stage-details h3 { font-size: 1rem; margin: 0 0 6px; }
+.stage-details h4 { font-size: 1rem; margin: 0 0 6px; }
 .redesign { margin-top: 28px; }
 .redesign-list { margin: 0; padding: 0 20px 0 46px; border: 1px solid var(--line); }
 .redesign-list li { padding: 12px 0; }
@@ -157,4 +154,45 @@ main { padding-bottom: 100px; }
   .comparison-grid { grid-template-columns: minmax(0, 1fr); }
   .comparison-image { height: auto; }
   .comparison-image img { height: auto; }
+}
+
+.comparison-image[href$="canvas-layered.jpg"] { height: auto; }
+.comparison-image[href$="canvas-layered.jpg"] img { height: auto; }
+
+.journey-hero { text-align: center; padding: 18px 18px 22px; border-bottom: 1px solid var(--line); }
+.journey-hero h1, .stage-hero h1 { color: var(--navy); font-family: Georgia, serif; }
+.journey-hero img { display: block; width: min(100%, 821px); height: auto; margin: 12px auto 18px; }
+.journey-start { display: inline-block; padding: 9px 15px; background: var(--navy); color: white; border-radius: 4px; text-decoration: none; }
+.journey-stages { list-style: none; position: relative; padding: 0; margin: 24px 0; display: grid; gap: 12px; }
+.journey-stages::before { content: ""; position: absolute; top: 25px; bottom: 25px; left: 33px; border-left: 2px solid #a67b25; }
+.journey-step { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 16px; color: var(--navy); background: #f1f6fc; border: 1px solid #d8e3f0; border-radius: 7px; text-decoration: none; }
+.journey-step:hover { background: #e5eef9; }
+.journey-number { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; }
+.journey-step strong { display: block; font: 700 1.12rem Georgia, serif; }
+.journey-description { display: block; margin-top: 3px; color: #34465b; }
+.journey-status { text-align: right; font-size: .85em; font-weight: 600; }
+.journey-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.stage-hero { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 18px; padding: 16px 22px; border-radius: 8px; background: #eef5fc; }
+.stage-hero h1 { margin-bottom: 6px; }
+.stage-hero p { margin: 0; }
+.stage-hero img { width: min(32%, 235px); height: auto; border-radius: 6px; }
+.stage-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; margin-bottom: 22px; align-items: start; }
+.topic-list > h2 { color: var(--navy); margin-bottom: 12px; }
+.topic-card { padding: 12px 14px; border: 1px solid #d8e3f0; border-left: 3px solid var(--blue); border-radius: 6px; margin-bottom: 9px; }
+.topic-card h3 { margin: 0 0 4px; color: var(--navy); font: 700 1.05rem Georgia, serif; }
+.topic-card p { margin: 3px 0 5px; }
+.topic-card summary { color: var(--blue); font-weight: 600; cursor: pointer; }
+.topic-card details > p { padding-top: 5px; }
+.stage-checklist-panel { background: #eef5fc; border: 1px solid #d8e3f0; border-radius: 7px; overflow: hidden; }
+.stage-checklist-panel h2 { margin: 0; }
+.stage-checklist-panel .intro { padding: 12px 15px; margin: 0; }
+.stage-checklist li + li { border-top: 1px solid #d8e3f0; padding-top: 8px; }
+.comparison-preview .journey-hero { padding: 7px 4px 12px; }
+.comparison-preview .journey-hero img { margin: 6px auto 10px; }
+.comparison-preview .stage-hero { padding: 10px; }
+@media (max-width: 580px) {
+  .stage-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .stage-checklist-panel { grid-row: 1; }
+  .comparison-preview .stage-checklist-panel { grid-row: auto; }
+  .journey-step { gap: 8px; }
 }

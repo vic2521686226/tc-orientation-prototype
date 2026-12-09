@@ -73,7 +73,9 @@ const lessons = [
     checklist: [
       'Read the TC overview to see how your program fits within the college.',
       'Identify one way your interests connect with education, health, or psychology.',
-      'Write down one question to bring to orientation.'
+      'Write down one question to bring to orientation.',
+      'Activate your UNI and check your Columbia email and Canvas access.',
+      'Check your first-day schedule and route to campus.'
     ],
     copy: 'Teachers College grew out of efforts to improve teacher preparation. Its history connects education with work in psychology and health. As you explore TC, think about how those fields intersect with your own program.',
     links: [{ title: 'About Teachers College', url: college + 'about/' }],
@@ -196,10 +198,10 @@ function renderHome() {
       <h1 class="banner blue" id="redesign-heading">Explore the Redesign</h1>
       <ol class="redesign-list">
         <li><a href="#modules">Guided journey</a><p>Explore six stages organized around the student experience.</p></li>
-        <li><a href="#module-3">Layered information</a><p>Start with key actions, then open Learn More for details and resources.</p></li>
+        <li><a href="#module-3">Layered information</a><p>Explore topic cards and a Quick Start Checklist, then open Learn More where you need details.</p></li>
         <li><button class="text-button" id="demo-chat" type="button">AI Chatbot</button><p>Open the assistant to ask a question wherever you are in the course.</p></li>
         <li><a href="#module-3/scenario">Scenario-based questions</a><p>Make a choice in a realistic situation and see feedback.</p></li>
-        <li><a href="#module-3/save">Save for Later</a><p>Select a sentence or save a link to review it in your Notebook.</p></li>
+        <li><a href="#module-3/save">Save for Later</a><p>Select a sentence or save a link to review it in “My TC Starter Plan”.</p></li>
         <li><a href="#module-3/progress">Progress check</a><p>Mark a stage complete and see your overall progress.</p></li>
         <li><a href="#comparison">Comparison of the Original and Redesigned Orientation</a><p>See six pairs of screens side by side.</p></li>
       </ol>
@@ -209,17 +211,17 @@ function renderHome() {
 }
 
 const comparisons = [
-  ['Guided journey', 2, 'The original Home page lists modules by topic.', '#modules',
+  ['Guided journey', 'journey', 'The Canvas Home page lists orientation modules by topic.', '#modules',
     'The redesigned journey follows six stages of the student experience.'],
-  ['Layered information', 3, 'The original community module presents detailed information in the body of the page.', '#module-5',
-    'The same topic starts with a checklist and keeps details under Learn More.'],
-  ['AI Chatbot', 3, 'The original community module provides links within the reading.', '#module-5/chat',
+  ['Layered information', 'layered', 'Canvas Module 5 presents alumni resources and employment information as detailed paragraphs, lists, and links.', '#module-5',
+    'Topic cards and a Quick Start Checklist highlight what to do first. Each card keeps details under Learn More.'],
+  ['AI Chatbot', 'support', 'The Canvas Home page directs students to support channels, including Live Chat with Canvas Support.', '#module-5/chat',
     'Ask TC AI opens alongside the reading, with sample questions and resource links.'],
-  ['Scenario-based questions', 1, 'The original TC Story module ends with a writing activity.', '#module-6/scenario',
+  ['Scenario-based questions', 'scenario', 'Module 6 asks students to write about their goals in the TC Story activity.', '#module-6/scenario',
     'The redesigned activity asks students to choose a plan, then gives feedback and invites reflection.'],
-  ['Save for Later', 4, 'The original Notebook introduces text marking and optional notes.', '#module-3/save',
-    'Students can select a passage or use Save link beside a resource. Saved items go to Notebook.'],
-  ['Progress check', 5, 'The original Modules page shows completion indicators next to course items.', '#module-6/progress',
+  ['Save for Later', 'notebook', 'Canvas Notebook explains how students can mark text as Important or Unclear and add a note.', '#module-3/save',
+    'Students can select a passage or use Save link beside a resource. Saved items go to My TC Starter Plan.'],
+  ['Progress check', 'progress', 'The Canvas Modules page shows Module 6 requirements and completion indicators beside individual items.', '#module-6/progress',
     'A progress check at the end of the stage shows the completion status and overall percentage.']
 ];
 
@@ -234,11 +236,11 @@ function renderComparison() {
         <div class="comparison-grid">
           <figure>
             <h3>Original orientation</h3>
-            <a class="comparison-image" href="comparison/original-${image}.jpg" target="_blank" rel="noopener">
-              <img src="comparison/original-${image}.jpg" alt="${before}" loading="lazy" width="1400" height="975">
+            <a class="comparison-image" href="comparison/canvas-${image}.jpg" target="_blank" rel="noopener">
+              <img src="comparison/canvas-${image}.jpg" alt="${before}" loading="lazy">
             </a>
             <figcaption>${before}</figcaption>
-            <a href="comparison/original-${image}.jpg" target="_blank" rel="noopener">Enlarge original screenshot ↗</a>
+            <a href="comparison/canvas-${image}.jpg" target="_blank" rel="noopener">Enlarge original screenshot ↗</a>
           </figure>
           <figure>
             <h3>Redesigned orientation</h3>
@@ -253,30 +255,36 @@ function renderComparison() {
   `;
 }
 
+const journeySteps = [
+  'Set up the essentials before your first day.',
+  'Get settled and make a plan for your first semester.',
+  'Plan your coursework and find academic support.',
+  'Know how to respond when you’re unsure what to do.',
+  'Find your people and choose one way to get involved.',
+  'Set a goal and decide how you’ll follow up.'
+];
+
 function renderModules() {
   setHeading('Your Orientation Journey');
+  const next = lessons.findIndex((_, index) => !completed.has(index));
   course.innerHTML = `
-    <h1>Your Orientation Journey</h1>
-    <p class="module-index-intro">Follow the six stages of your TC journey. Choose the stage that fits where you are now.</p>
-    <a class="module-tile" href="#getting-started">Getting Started <span aria-hidden="true">❯❯❯</span></a>
-    <ol class="module-list" aria-label="Orientation stages"></ol>
-    <a class="module-tile" href="#evaluation">Course Evaluation <span aria-hidden="true">❯❯❯</span></a>
+    <div class="journey-hero">
+      <h1>Start Your TC Journey</h1>
+      <p>From preparing for your first day to setting your own goals, follow the six stages at your pace.</p>
+      <img src="assets/journey.jpg" width="821" height="142" alt="">
+      ${next >= 0 ? `<a class="journey-start" href="${moduleLink(next)}">${completed.size ? 'Continue' : 'Start'} with ${lessons[next].title} →</a>` : '<p>✓ All six stages complete</p>'}
+    </div>
+    <ol class="journey-stages" aria-label="Orientation stages">
+      ${lessons.map((lesson, index) => `
+        <li><a class="journey-step" href="${moduleLink(index)}">
+          <span class="journey-number" aria-hidden="true">${index + 1}</span>
+          <span><strong>${lesson.title}</strong><span class="journey-description">${journeySteps[index]}</span></span>
+          <span class="journey-status">${completed.has(index) ? '✓ Complete' : '<span aria-hidden="true">→</span>'}</span>
+        </a></li>
+      `).join('')}
+    </ol>
+    <div class="journey-links"><a href="#getting-started">Getting Started</a><a href="#evaluation">Course Feedback →</a></div>
   `;
-  const list = course.querySelector('.module-list');
-  lessons.forEach((lesson, index) => {
-    const link = document.createElement('a');
-    link.href = moduleLink(index);
-    link.className = 'module-tile';
-    const item = document.createElement('li');
-    const label = document.createElement('strong');
-    label.textContent = (index + 1) + '. ' + lesson.title;
-    const badge = document.createElement('span');
-    badge.textContent = completed.has(index) ? '✓ Complete' : '❯❯❯';
-    if (!completed.has(index)) badge.setAttribute('aria-hidden', 'true');
-    link.append(label, badge);
-    item.append(link);
-    list.append(item);
-  });
 }
 
 function updateSavedCount() {
@@ -293,20 +301,20 @@ function notify(message) {
 
 function saveItem(item) {
   if (savedItems.some(entry => entry.url === item.url && entry.text === item.text && entry.module === item.module)) {
-    notify('Already in your Notebook.');
+    notify('Already in My TC Starter Plan.');
     return;
   }
   savedItems.push(item);
   write('saved-items', savedItems);
   updateSavedCount();
-  notify('Saved to your Notebook.');
+  notify('Saved to My TC Starter Plan.');
 }
 
 function renderNotebook() {
-  setHeading('Notebook');
-  course.innerHTML = '<h1>Notebook</h1><div class="banner blue">Saved for Later</div><div id="saved-list"></div>';
+  setHeading('My TC Starter Plan');
+  course.innerHTML = '<h1>My TC Starter Plan</h1><div class="banner blue">Saved for Later</div><div id="saved-list"></div>';
   const list = byId('saved-list');
-  if (!savedItems.length) list.innerHTML = '<p class="intro">Select a passage or use the Save link button in a module to start your Notebook.</p>';
+  if (!savedItems.length) list.innerHTML = '<p class="intro">Select a passage or use the Save link button in a module to start your plan.</p>';
   savedItems.forEach((item, index) => {
     const row = document.createElement('article');
     row.className = 'panel resource';
@@ -353,30 +361,76 @@ function updateProgress(index) {
   byId('complete-module').textContent = completed.has(index) ? 'Undo completion' : 'Mark as Complete';
 }
 
+const extraTopics = [
+  [
+    ['Technology Access', 'Set up your UNI and email.', 'Sign in to Canvas and check that you can reach the orientation and your courses.'],
+    ['Academic Basics', 'Know who can help with course planning.', 'Find your program contact and note any questions you want to ask an academic advisor.'],
+    ['Safety & Policies', 'Know where to find campus guidance.', 'Locate the college’s safety information and review the expectations for your courses.'],
+    ['First-Day Preparation', 'Plan your first trip to campus.', 'Check where you need to be, how you’ll get there, and what you need to bring.']
+  ],
+  [
+    ['First-Week Logistics', 'Find your classrooms and plan your route.', 'Check your timetable and give yourself extra time to find unfamiliar buildings.'],
+    ['Budget Questions', 'Write down the costs you still need to confirm.', 'Bring questions about eligibility or application steps to Financial Aid.']
+  ],
+  [
+    ['Connect with Your Advisor', 'Bring a draft course plan.', 'List your planned credits and note any requirements or prerequisites you want to clarify.'],
+    ['Research Resources', 'Find a library resource for your first assignment.', 'Start with the libraries’ catalog or ask a librarian which resources fit your topic.']
+  ],
+  [
+    ['Ask Before Submitting', 'Clarify anything the assignment leaves open.', 'Tell your instructor what material you want to use and how you plan to credit it.'],
+    ['Work with Classmates', 'Agree on how you will collaborate.', 'Read the course expectations together and make clear who contributed which materials.']
+  ],
+  [
+    ['Alumni Experience', 'Explore one way to connect with TC alumni.', 'Think of one question you could ask an alum about their experience in your field.'],
+    ['Employment Opportunities', 'Consider how campus work could fit your schedule.', 'Identify the hours you can commit and the type of experience you want to gain before exploring openings.']
+  ],
+  [
+    ['Support for Your Goal', 'Choose a person or resource to help you take the first step.', 'Write down what you want to ask them and when you plan to reach out.'],
+    ['Reflect and Adjust', 'Set a date to check in with yourself.', 'Review what you tried and choose one adjustment if your plan needs to change.']
+  ]
+];
+
 function renderModule(index) {
   const lesson = lessons[index];
   setHeading(moduleName(index));
   course.innerHTML = `
     <a class="back-link" href="#modules">‹ All Stages</a>
     <p class="stage-position">Stage ${index + 1} of ${lessons.length}</p>
-    <h1>${moduleName(index)}</h1>
-    <div id="lesson-reading">
-      <section aria-labelledby="essentials-heading">
-        <h2 class="banner blue" id="essentials-heading" tabindex="-1">Key Actions</h2>
+    <div class="stage-hero">
+      <div><h1>${moduleName(index)}</h1><p>${journeySteps[index]}</p></div>
+      ${index === 0 ? '<img src="assets/before-you-arrive.jpg" alt="Columbia’s lion mascot waving on campus" width="369" height="268">' : ''}
+    </div>
+    <div id="lesson-reading" class="stage-layout">
+      <section class="topic-list" aria-labelledby="topic-heading">
+        <h2 id="topic-heading">Explore by Topic</h2>
+        ${extraTopics[index].map(([title, summary, detail]) => `
+          <article class="topic-card">
+            <h3>${title}</h3>
+            <p>${summary}</p>
+            <details><summary>Learn More <span class="sr-only">about ${title}</span></summary><p>${detail}</p></details>
+          </article>
+        `).join('')}
+        <article class="topic-card">
+          <h3>${index === 0 ? 'TC History &amp; Community' : lesson.topic}</h3>
+          <p>${lesson.checklist[0]}</p>
+          <details id="learn-more" tabindex="-1">
+            <summary>Learn More <span class="sr-only">about ${lesson.topic}</span></summary>
+            <div class="stage-details">
+              <p>${lesson.copy}</p>
+              ${lesson.extra ? '<p class="extra-reading"></p>' : ''}
+              ${lesson.links.length ? '<div class="quick-links"><h4>Related resources</h4><ol></ol></div>' : ''}
+            </div>
+          </details>
+        </article>
+      </section>
+      <section class="stage-checklist-panel" aria-labelledby="essentials-heading">
+        <h2 class="banner blue" id="essentials-heading" tabindex="-1">Quick Start Checklist</h2>
         <div class="intro stage-essentials">
           <ul class="stage-checklist">
             ${lesson.checklist.map(action => `<li><label><input type="checkbox"><span>${action}</span></label></li>`).join('')}
           </ul>
         </div>
       </section>
-      <details id="learn-more" class="panel">
-        <summary>Learn More <span>· ${lesson.topic}</span></summary>
-        <div class="stage-details">
-          <p>${lesson.copy}</p>
-          ${lesson.extra ? '<p class="extra-reading"></p>' : ''}
-          ${lesson.links.length ? '<div class="quick-links"><h3>Related resources</h3><ol></ol></div>' : ''}
-        </div>
-      </details>
     </div>
     <section aria-labelledby="scenario-heading">
       <h2 class="banner blue" id="scenario-heading" tabindex="-1">Scenario-Based Question</h2>
@@ -537,7 +591,7 @@ function route(moveFocus = false) {
   } else if (nav === '#home') renderHome();
   else renderModules();
   chatToggle.hidden = nav === '#home' || hash === '#comparison';
-  const targets = { scenario: 'scenario-heading', save: 'essentials-heading', progress: 'completion-heading' };
+  const targets = { scenario: 'scenario-heading', save: 'learn-more', progress: 'completion-heading' };
   const target = match?.[2] ? byId(targets[match[2]]) : null;
   window.scrollTo(0, target ? window.scrollY + target.getBoundingClientRect().top : 0);
   if (moveFocus) (target ?? course).focus({ preventScroll: true });
