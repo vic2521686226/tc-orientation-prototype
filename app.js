@@ -244,7 +244,7 @@ function renderComparison() {
           </figure>
           <figure>
             <h3>Redesigned orientation</h3>
-            <iframe src="index.html?preview=comparison${hash}" title="Interactive redesigned screen for ${title}"
+            <iframe src="index.html?preview=comparison&v=refined-2${hash}" title="Interactive redesigned screen for ${title}"
               loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
             <figcaption>${after}</figcaption>
             <a href="${hash}">Open full prototype →</a>
