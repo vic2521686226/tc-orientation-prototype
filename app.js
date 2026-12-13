@@ -167,6 +167,7 @@ const lessons = [
 const course = byId('course');
 const checklistState = read('stage-checklists', {});
 const completed = new Set(read('completed', []));
+const started = new Set(read('started', []));
 const answers = read('module-answers', {});
 const reflections = read('module-reflections', {});
 const savedItems = read('saved-items', []);
@@ -246,7 +247,7 @@ function renderComparison() {
           </figure>
           <figure>
             <h3>Redesigned orientation</h3>
-            <iframe src="index.html?preview=comparison&v=starter-plan${hash}" title="Interactive redesigned screen for ${title}"
+            <iframe src="index.html?preview=comparison&v=journey-progress${hash}" title="Interactive redesigned screen for ${title}"
               loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
             <figcaption>${after}</figcaption>
             <a href="${hash}">Open full prototype →</a>
@@ -266,22 +267,28 @@ const journeySteps = [
   'Set a goal and decide how you’ll follow up.'
 ];
 
+function stageStatus(index) {
+  if (completed.has(index)) return 'Completed';
+  return started.has(index) ? 'In Progress' : 'Not Started';
+}
+
 function renderModules() {
   setHeading('Your Orientation Journey');
-  const next = lessons.findIndex((_, index) => !completed.has(index));
+  const resume = lessons.findIndex((_, index) => started.has(index) && !completed.has(index));
+  const next = resume >= 0 ? resume : lessons.findIndex((_, index) => !completed.has(index));
   course.innerHTML = `
     <div class="journey-hero">
       <h1>Start Your TC Journey</h1>
       <p>From preparing for your first day to setting your own goals, follow the six stages at your pace.</p>
       <img src="assets/journey.jpg" width="821" height="142" alt="">
-      ${next >= 0 ? `<a class="journey-start" href="${moduleLink(next)}">${completed.size ? 'Continue' : 'Start'} with ${lessons[next].title} →</a>` : '<p>✓ All six stages complete</p>'}
+      ${next >= 0 ? `<a class="journey-start" href="${moduleLink(next)}">${resume >= 0 ? 'Resume' : 'Start'} ${lessons[next].title} →</a>` : '<p>✓ All six stages complete</p>'}
     </div>
     <ol class="journey-stages" aria-label="Orientation stages">
       ${lessons.map((lesson, index) => `
         <li><a class="journey-step" href="${moduleLink(index)}">
           <span class="journey-number" aria-hidden="true">${index + 1}</span>
           <span><strong>${lesson.title}</strong><span class="journey-description">${journeySteps[index]}</span></span>
-          <span class="journey-status">${completed.has(index) ? '✓ Complete' : '<span aria-hidden="true">→</span>'}</span>
+          <span class="journey-status" data-status="${stageStatus(index)}">${stageStatus(index)}</span>
         </a></li>
       `).join('')}
     </ol>
@@ -377,7 +384,7 @@ function updateProgress(index) {
   const percent = Math.round(count / lessons.length * 100);
   byId('progress-summary').textContent = count + ' of ' + lessons.length + ' stages complete · ' + percent + '%';
   byId('progress-bar').value = count;
-  byId('completion-state').textContent = completed.has(index) ? '✓ This stage is complete.' : 'Mark this stage complete when you finish.';
+  byId('completion-state').textContent = completed.has(index) ? '✓ Completed' : 'In Progress · Mark this stage complete when you finish.';
   byId('complete-module').textContent = completed.has(index) ? 'Undo completion' : 'Mark as Complete';
 }
 
@@ -595,6 +602,10 @@ function route(moveFocus = false) {
   byId('save-status').hidden = true;
   pendingSelection = null;
   if (currentModule !== null) {
+    if (!started.has(currentModule)) {
+      started.add(currentModule);
+      write('started', [...started]);
+    }
     renderModule(currentModule);
     if (match[2] === 'save') byId('learn-more').open = true;
     if (match[2] === 'chat') setChat(true, false);
