@@ -11,8 +11,10 @@ function read(key, fallback) {
 }
 
 function write(key, value) {
-  try { localStorage.setItem('tc-orientation:' + key, JSON.stringify(value)); }
-  catch { /* Keep the current interaction available in memory. */ }
+  try {
+    localStorage.setItem('tc-orientation:' + key, JSON.stringify(value));
+    return true;
+  } catch { return false; }
 }
 
 function sourceLink(resource) {
@@ -244,7 +246,7 @@ function renderComparison() {
           </figure>
           <figure>
             <h3>Redesigned orientation</h3>
-            <iframe src="index.html?preview=comparison&v=refined-2${hash}" title="Interactive redesigned screen for ${title}"
+            <iframe src="index.html?preview=comparison&v=starter-plan${hash}" title="Interactive redesigned screen for ${title}"
               loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
             <figcaption>${after}</figcaption>
             <a href="${hash}">Open full prototype →</a>
@@ -291,24 +293,42 @@ function updateSavedCount() {
   byId('saved-count').textContent = savedItems.length ? '(' + savedItems.length + ')' : '';
 }
 
-function notify(message) {
+function notify(message, showPlan = true) {
   const status = byId('save-status');
   status.hidden = false;
-  status.textContent = message;
-  clearTimeout(notify.timer);
-  notify.timer = setTimeout(() => { status.hidden = true; }, 3500);
+  byId('save-message').textContent = message;
+  byId('view-starter-plan').hidden = !showPlan;
 }
 
 function saveItem(item) {
-  if (savedItems.some(entry => entry.url === item.url && entry.text === item.text && entry.module === item.module)) {
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'tc-save-item', item }, '*');
+    return;
+  }
+  const latest = read('saved-items', savedItems);
+  if (latest.some(entry => entry.url === item.url && entry.text === item.text && entry.module === item.module)) {
     notify('Already in My TC Starter Plan.');
     return;
   }
-  savedItems.push(item);
-  write('saved-items', savedItems);
+  const updated = [...latest, item];
+  if (!write('saved-items', updated)) {
+    notify('Couldn’t save this item. Check that browser storage is available.', false);
+    return;
+  }
+  savedItems.splice(0, savedItems.length, ...updated);
   updateSavedCount();
   notify('Saved to My TC Starter Plan.');
 }
+
+window.addEventListener('message', event => {
+  if (event.data?.type !== 'tc-save-item' || location.hash !== '#comparison' ||
+      ![...course.querySelectorAll('.comparison-grid iframe')].some(frame => frame.contentWindow === event.source)) return;
+  const item = event.data.item;
+  if (!item || typeof item.text !== 'string' || !item.text.trim() ||
+      !Number.isInteger(item.module) || !lessons[item.module] ||
+      (item.url !== null && (typeof item.url !== 'string' || !/^https?:\/\//i.test(item.url)))) return;
+  saveItem({ text: item.text.trim(), url: item.url, module: item.module });
+});
 
 function renderNotebook() {
   setHeading('My TC Starter Plan');
@@ -572,6 +592,7 @@ function route(moveFocus = false) {
     else link.removeAttribute('aria-current');
   }
   selectionButton.hidden = true;
+  byId('save-status').hidden = true;
   pendingSelection = null;
   if (currentModule !== null) {
     renderModule(currentModule);

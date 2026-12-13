@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TC Foundations · New Student Orientation</title>
-  <link rel="stylesheet" href="styles.css?v=refined-2">
-  <script src="app.js?v=refined-2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=starter-plan">
+  <script src="app.js?v=starter-plan" defer></script>
 </head>
 <body>
   <div class="brand"><strong>Teachers<br>College</strong><small>COLUMBIA UNIVERSITY</small><span class="course-icon" aria-hidden="true">▤</span><span>Courses</span></div>
@@ -19,8 +19,11 @@
     </nav>
     <main id="course" tabindex="-1"></main>
   </div>
-  <button id="save-selection" class="primary" type="button" hidden>Save for Later</button>
-  <p id="save-status" role="status" hidden></p>
+  <button id="save-selection" class="primary" type="button" hidden>Save to My TC Starter Plan</button>
+  <div id="save-status" hidden>
+    <p id="save-message" role="status"></p>
+    <a href="#notebook" id="view-starter-plan">View My TC Starter Plan →</a>
+  </div>
   <aside class="chat-dock" aria-label="TC Orientation Assistant">
     <section id="chat-panel" class="panel chat-panel" hidden>
       <div class="banner chat-header"><strong>TC Orientation Assistant</strong><button id="close-chat" type="button" aria-label="Close chat">×</button></div>
